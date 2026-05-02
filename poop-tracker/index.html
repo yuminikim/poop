@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a3a3a" />
+    <title>Stool Log — Bristol tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header class="header">
+        <h1 class="logo">Stool Log</h1>
+        <p class="tagline">Bristol-aware, wipe-count honest.</p>
+      </header>
+
+      <main class="main">
+        <!-- Calendar view -->
+        <section id="view-calendar" class="view view--active" aria-label="Calendar">
+          <div class="calendar-toolbar">
+            <button type="button" class="btn btn--ghost" id="cal-prev" aria-label="Previous month">←</button>
+            <h2 class="calendar-title" id="cal-title">May 2026</h2>
+            <button type="button" class="btn btn--ghost" id="cal-next" aria-label="Next month">→</button>
+          </div>
+          <div class="weekdays" aria-hidden="true">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+          <p class="hint">Tap a day to see logs. Bristol types are color-coded on the grid.</p>
+        </section>
+
+        <!-- Session + log flow -->
+        <section id="view-session" class="view" aria-label="Log a session">
+          <div id="session-phase-start" class="session-phase">
+            <div class="card card--hero">
+              <h2 class="card__title">Ready when you are</h2>
+              <p class="card__text">
+                Start the timer, enjoy some nonsense while you go, then log wipes and your Bristol type when you are done.
+              </p>
+              <button type="button" class="btn btn--primary btn--large" id="btn-start-session">Start session</button>
+            </div>
+            <details class="bristol-ref">
+              <summary>Bristol chart reference</summary>
+              <img src="assets/bristol-chart.png" alt="Bristol Stool Chart types 1 through 7 with illustrations" width="800" loading="lazy" />
+            </details>
+          </div>
+
+          <div id="session-phase-active" class="session-phase is-hidden">
+            <div class="timer-ring" aria-live="polite">
+              <span class="timer-ring__label">Session time</span>
+              <span class="timer-ring__value" id="session-timer">00:00</span>
+            </div>
+            <div class="entertainment" id="entertainment-box">
+              <span class="entertainment__badge" id="entertainment-badge">Tip</span>
+              <p class="entertainment__text" id="entertainment-text">Tap “Start session” to begin.</p>
+            </div>
+            <div class="session-actions">
+              <button type="button" class="btn btn--secondary" id="btn-finish-session">Finish &amp; log</button>
+            </div>
+          </div>
+
+          <div id="session-phase-log" class="session-phase is-hidden">
+            <h2 class="section-title">Wrap it up</h2>
+            <p class="muted" id="log-duration-summary">Duration: —</p>
+
+            <label class="field">
+              <span class="field__label">Wipes</span>
+              <div class="stepper">
+                <button type="button" class="btn btn--ghost stepper__btn" id="wipes-minus" aria-label="Decrease wipes">−</button>
+                <input type="number" class="stepper__input" id="wipes-input" min="0" max="99" value="1" inputmode="numeric" />
+                <button type="button" class="btn btn--ghost stepper__btn" id="wipes-plus" aria-label="Increase wipes">+</button>
+              </div>
+            </label>
+
+            <fieldset class="bristol-fieldset">
+              <legend class="field__label">Bristol stool type</legend>
+              <div class="bristol-grid" id="bristol-grid"></div>
+            </fieldset>
+
+            <div class="log-actions">
+              <button type="button" class="btn btn--ghost" id="btn-cancel-log">Back to timer</button>
+              <button type="button" class="btn btn--primary" id="btn-save-log">Save log</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="nav" aria-label="Primary">
+        <button type="button" class="nav__btn nav__btn--active" data-view="calendar" id="nav-calendar">
+          <span class="nav__icon" aria-hidden="true">▦</span>
+          Calendar
+        </button>
+        <button type="button" class="nav__btn" data-view="session" id="nav-session">
+          <span class="nav__icon" aria-hidden="true">◎</span>
+          Log a poop
+        </button>
+      </nav>
+    </div>
+
+    <div id="ghost-celebration" class="ghost-celebration" hidden>
+      <div class="ghost-celebration__glow" aria-hidden="true"></div>
+      <div class="ghost-celebration__confetti" id="ghost-confetti" aria-hidden="true"></div>
+      <div class="ghost-celebration__card" role="dialog" aria-labelledby="ghost-title" aria-modal="true">
+        <div class="ghost-celebration__ghost" aria-hidden="true">
+          <svg viewBox="0 0 120 140" class="ghost-svg" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ghostGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fffef5" />
+                <stop offset="100%" stop-color="#fde68a" />
+              </linearGradient>
+              <filter id="ghostGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="4" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <path
+              fill="url(#ghostGrad)"
+              filter="url(#ghostGlow)"
+              d="M60 8c-28 0-44 22-44 48v52c0 4 3 8 8 8h8l10-12 10 12 10-12 10 12 10-12 10 12h8c5 0 8-4 8-8V56c0-26-16-48-44-48z"
+            />
+            <ellipse cx="42" cy="52" rx="7" ry="9" fill="#1a2e2e" />
+            <ellipse cx="78" cy="52" rx="7" ry="9" fill="#1a2e2e" />
+            <ellipse cx="60" cy="68" rx="5" ry="3" fill="#1a2e2e" opacity="0.35" />
+          </svg>
+        </div>
+        <p class="ghost-celebration__ribbon">Legendary</p>
+        <h2 id="ghost-title" class="ghost-celebration__title">Ghost wipe!</h2>
+        <p class="ghost-celebration__sub">One wipe. No witnesses. Pure gold.</p>
+        <button type="button" class="btn btn--ghost ghost-celebration__btn" id="ghost-dismiss">Continue</button>
+      </div>
+    </div>
+
+    <dialog class="modal" id="day-modal">
+      <form method="dialog" class="modal__inner">
+        <header class="modal__head">
+          <h3 id="day-modal-title">Logs</h3>
+          <button type="submit" class="btn btn--ghost modal__close" value="close" aria-label="Close">×</button>
+        </header>
+        <div class="modal__body" id="day-modal-body"></div>
+      </form>
+    </dialog>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
